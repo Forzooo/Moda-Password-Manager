@@ -117,7 +117,7 @@ public class ShowData extends JPanel {
 
                     // If the data tab exists we ignore the Ctrl+Click
                     if (!checkDataTabExist(id)){
-                        addDataTab(id);
+                        addDataTab(id);  // TODO. Open it asynchronously as the tab won't be open automatically
                     }
                 }else if (e.getClickCount() >= 2 && !e.isControlDown()){  // Otherwise, we add/select the data tab only
                                                                           // if Ctrl is not down
