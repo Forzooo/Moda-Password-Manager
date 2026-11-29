@@ -9,6 +9,9 @@ import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+import java.awt.event.ActionEvent;
+import java.awt.event.InputEvent;
+import java.awt.event.KeyEvent;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -51,6 +54,16 @@ public class UserData extends JPanel {
     private void initPanel(){
         setLayout(new MigLayout("fill"));
         setBorder(new EmptyBorder(20,20,20,20));
+
+        // Add the Ctrl+W event and map it to the closeTab method
+        getInputMap(WHEN_ANCESTOR_OF_FOCUSED_COMPONENT).put(KeyStroke.getKeyStroke(KeyEvent.VK_W , InputEvent.CTRL_DOWN_MASK),
+                "close-tab");
+        getActionMap().put("close-tab", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                closeTab();
+            }
+        });
     }
 
     /**
