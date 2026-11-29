@@ -414,6 +414,25 @@ public class Database {
     }
 
     /**
+     * Rename the service field of a Data table record
+     * @param data Only the ID and the service are required to be set
+     */
+    public void renameDataServiceField(Data data){
+        try {
+            PreparedStatement query = this.connection.prepareStatement(
+                    "UPDATE " + Database.DATA_TABLE + " SET service=? WHERE id=?;");
+
+            query.setString(1, data.getService());
+            query.setInt(2, data.getId());
+
+            query.execute();
+            query.close();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    /**
      * Change the value field of a record of the Sensitive Settings table
      * @param propertyPath The path of the property
      * @param value The new encrypted value of the property

@@ -8,6 +8,16 @@ Events sections:
 
 ***
 
+## Structure of each Event
+* Operation: indicates the name of the Event, used to distinguish each different type of function requested
+* Sender: the thread that sends the requests
+* Data sent and received: the data that will be sent/received with the operation
+* Synchronous: whether it's required to use this Event with the `request` ITC method
+* Locked: an operation may be locked until another condition is fulfilled. In that case, the receiver thread will be set
+        on sleep until another Thread unlocks the operation.
+
+***
+
 ## Default Operations
 The default operations are added by the EventListener itself, thus they cannot be added by using the `addOperation`
 method.
@@ -18,7 +28,7 @@ method.
 * Description: Sends to the frontend the exception raised
 * Data sent: _String_ the thread name, _Throwable_ the exception raised
 * Data received: -
-* Synchronous: not required
+* Synchronous: **not** required
 
 ### Close the connection
 * Operation: `close-connection`
@@ -26,7 +36,7 @@ method.
 * Description: The connection will be closed, thus the execution will be terminated
 * Data sent: -
 * Data received: -
-* Synchronous: required
+* Synchronous: **required**
 
 ***
 
@@ -37,7 +47,8 @@ method.
 * Description: Sends the master password entered by the user
 * Data: _char[]_ masterPassword
 * Data received: _boolean_ flag that is set to true only if the master password entered is the right one
-* Synchronous: required
+* Synchronous: **required**
+* Locked: **false**
 
 ### Update the Master Password
 * Operation: `update-master-password`
@@ -45,7 +56,8 @@ method.
 * Description: Updates the master password with a new one, reencrypting the tables of the database
 * Data sent: _char[]_ new master password
 * Data received: -
-* Synchronous: required
+* Synchronous: **required**
+* Locked: **true**, until the master password is set
 
 ### Update the service fields
 * Operation: `update-service-fields`
@@ -53,7 +65,8 @@ method.
 * Description: The updated service fields are sent to the Frontend, to be shown in the "Show Data" section
 * Data sent: _ArrayList<Data>_ the updated data
 * Data received: -
-* Synchronous: not required
+* Synchronous: **not** required
+* Locked: **false**
 
 ### Get Data
 * Operation: `get-data`
@@ -61,7 +74,8 @@ method.
 * Description: Request the decrypted data associated with a specific ID
 * Data sent: _int_ ID
 * Data received: _Data_ decrypted data
-* Synchronous: required
+* Synchronous: **required**
+* Locked: **true**, until the master password is set
 
 ### Add Data
 * Operation: `add-data`
@@ -69,7 +83,8 @@ method.
 * Description: Send the data to the backend to save it inside the database
 * Data sent: _Data_ data entered by the user
 * Data received: -
-* Synchronous: not required
+* Synchronous: **not** required
+* Locked: **true**, until the master password is set
 
 ### Delete Data
 * Operation: `delete-data`
@@ -77,23 +92,35 @@ method.
 * Data sent: _int_ ID
 * Data received: -
 * Evento di risposta: -
-* Synchronous: not required
+* Synchronous: **not** required
+* Locked: **true**, until the master password is set
 
 ### Update Data
 * Operation: `update-data`
 * Sender: Frontend
 * Description: Send the updated data to update its record
-* Data sent: _Data_ the data updated
+* Data sent: _Data_ the updated data
 * Data received: -
-* Synchronous: required
+* Synchronous: **required**
+* Locked: **true**, until the master password is set
+
+### Rename the data
+* Operation: `rename-data`
+* Sender: Frontend
+* Description: Rename the service field of a data
+* Data sent: _Data_ containing only the ID and the updated service field
+* Data received: -
+* Synchronous: **not** required
+* Locked: **true**, until the master password is set
 
 ### Decrypt Data
 * Operation: `decrypt-data`
 * Sender: Frontend
 * Description: Decrypt an encrypted _Data_ object
-* Data sent: _Data_ the encrypt data
+* Data sent: _Data_ the encrypted data
 * Data received: _Data_ the decrypted data
-* Synchronous: required
+* Synchronous: **required**
+* Locked: **true**, until the master password is set
 
 ***
 
@@ -104,7 +131,8 @@ method.
 * Description: Send the path of the database to use
 * Data sent: _String_ path
 * Data received: -
-* Synchronous: required
+* Synchronous: **required**
+* Locked: **false**
 
 ### Get the database name
 * Operation: `get-database-name`
@@ -112,7 +140,8 @@ method.
 * Description: Get the name of the database in use
 * Data sent: -
 * Data received: _String_ name of the database
-* Synchronous: required
+* Synchronous: **required**
+* 
 
 ### Get the recent databases
 * Operation: `get-recent-databases`
@@ -120,7 +149,8 @@ method.
 * Description: Get the paths of the last databases used
 * Dati sent: -
 * Dati received: _ArrayList<String>_ paths
-* Synchronous: required
+* Synchronous: **required**
+* Locked: **false**
 
 ***
 
@@ -131,7 +161,8 @@ method.
 * Description: Requests whether Google Drive synchronization is enabled
 * Data sent: -
 * Data received:  _boolean_ google drive synchronizations status
-* Synchronous: required
+* Synchronous: **required**
+* Locked: **true**, until master password is set
 
 ### Set the Google Drive status
 * Operation: `set-google-drive`
@@ -140,7 +171,8 @@ method.
 authenticate with Google Drive (only if it has to be enabled)
 * Data sent: _boolean_ status of Google Drive, _String_ path of "credentials.json" (only if the status is set to true)
 * Data received: -
-* Synchronous: not required
+* Synchronous: **not** required
+* Locked: **true**, until master password is set
 
 ### Synchronization with Google Drive
 * Operation: `google-drive-synchronize`
@@ -148,7 +180,8 @@ authenticate with Google Drive (only if it has to be enabled)
 * Description: Perform a synchronization with Google Drive
 * Data sent: -
 * Data received: -
-* Synchronous: not required
+* Synchronous: **not** required
+* Locked: **true**, until master password is set
 
 ### Google Drive synchronization conflicts
 * Operation: `google-drive-synchronization-conflicts`
@@ -157,7 +190,8 @@ authenticate with Google Drive (only if it has to be enabled)
   The user has to solve them by updating the local database with the changes he wants.
 * Data sent: _ArrayList<Data>_ the conflict data
 * Data received: -
-* Synchronous: not required
+* Synchronous: **not** required
+* Locked: **true**, until master password is set
 
 ### Google Drive synchronization conflicts solved
 * Operation: `google-drive-synchronization-conflicts-solved`
@@ -166,7 +200,8 @@ authenticate with Google Drive (only if it has to be enabled)
   synchronization can be performed.
 * Data sent: -
 * Data received: -
-* Synchronous: required
+* Synchronous: **required**
+* Locked: **true**, until master password is set
 
 ### Get the Google Drive automatic synchronization
 * Operation: `get-google-drive-automatic-synchronization`
@@ -174,7 +209,8 @@ authenticate with Google Drive (only if it has to be enabled)
 * Description: Request whether the automatic synchronization is enabled
 * Data sent: -
 * Data received: _boolean_ automatic synchronization status
-* Synchronous: required
+* Synchronous: **required**
+* Locked: **true**, until master password is set
 
 ### Set the Google Drive automatic synchronization
 * Operation: `set-google-drive-automatic-synchronization`
@@ -182,7 +218,8 @@ authenticate with Google Drive (only if it has to be enabled)
 * Description: Enable or disable the automatic synchronization
 * Data sent: _boolean_ status of the automatic synchronization
 * Data received: -
-* Synchronous: not required
+* Synchronous: **not** required
+* Locked: **true**, until master password is set
 
 ***
 
@@ -193,7 +230,8 @@ authenticate with Google Drive (only if it has to be enabled)
 * Description: Reset the settings file to its default values, while keeping the selected path to the current one
 * Data sent: -
 * Data received: -
-* Synchronous: required
+* Synchronous: **required**
+* Locked: **false**
 
 ### Generate a string
 * Operation: `generate-string`
@@ -202,7 +240,8 @@ authenticate with Google Drive (only if it has to be enabled)
 file
 * Data sent: -
 * Data received: _String_ the generated string
-* Synchronous: required
+* Synchronous: **required**
+* Locked: **false**
 
 ### Set the string generation parameters
 * Operation: `set-string-generation`
@@ -211,7 +250,8 @@ file
 * Data sent: _int_ length of the string, _bool_ whether letters are enabled, _bool_ whether numbers are enabled, _bool_ 
 whether special characters are enabled
 * Data received: -
-* Synchronous: not required
+* Synchronous: **not** required
+* Locked: **false**
 
 ### Get the string generation parameters
 * Operation: `get-generation-configuration`
@@ -220,7 +260,8 @@ whether special characters are enabled
 * Data sent: -
 * Data received: _int_ length of the string, _bool_ whether letters are enabled, _bool_ whether numbers are enabled, _bool_
   whether special characters are enabled
-* Synchronous: required
+* Synchronous: **required**
+* Locked: **false**
 
 ### Get the application version
 * Operation: `get-application-version`
@@ -228,7 +269,8 @@ whether special characters are enabled
 * Description: Request the version of the application
 * Data sent: -
 * Data received: _String_ the version
-* Synchronous: required
+* Synchronous: **required**
+* Locked: **false**
 
 ### Get the application theme
 * Operation: `get-application-theme`
@@ -236,7 +278,8 @@ whether special characters are enabled
 * Description: Request the theme used by the application
 * Data sent: -
 * Data received: _String_ the theme
-* Synchronous: required
+* Synchronous: **required**
+* Locked: **false**
 
 ### Set the application theme
 * Operation: `set-application-theme`
@@ -244,7 +287,8 @@ whether special characters are enabled
 * Description: Set the new theme of the application
 * Data sent: _String_ the new theme
 * Data received: -
-* Synchronous: not required
+* Synchronous: **not** required
+* Locked: **false**
 
 ### Get the application language
 * Operation: `get-application-language`
@@ -252,7 +296,8 @@ whether special characters are enabled
 * Description: Request the language used by the application
 * Data sent: -
 * Data received: _String_ language
-* Synchronous: required
+* Synchronous: **required**
+* Locked: **false**
 
 ### Set the application theme
 * Operation: `set-application-theme`
@@ -260,7 +305,8 @@ whether special characters are enabled
 * Description: Set the new language of the application
 * Data sent: _String_ the new language
 * Data received: -
-* Synchronous: not required
+* Synchronous: **not** required
+* Locked: **false**
 
 ### Check for a new version
 * Operation: `check-new-version`
@@ -268,7 +314,8 @@ whether special characters are enabled
 * Description: Check for a new version of the application
 * Data sent: 
 * Data received: _bool_ newVersion, _int_ version (if newVersion is true)
-* Synchronous: not required
+* Synchronous: **not** required
+* Locked: **false**
 
 ### Is the control for a new version on startup enabled
 * Operation: `is-check-new-version-on-startup`
@@ -276,7 +323,8 @@ whether special characters are enabled
 * Description: Get the control status saved in the settings
 * Data sent: -
 * Data received: _bool_ status
-* Synchronous: not required
+* Synchronous: **not** required
+* Locked: **false**
 
 ### Set the control for a new version on startup
 * Operation: `set-check-new-version-on-startup`
@@ -284,7 +332,8 @@ whether special characters are enabled
 * Description: Set the control for a new version on startup
 * Data sent: _bool_ status
 * Data received: -
-* Synchronous: not required
+* Synchronous: **not** required
+* Locked: **false**
 
 ### Show a Toast
 * Operation: `show-toast`
@@ -293,4 +342,5 @@ whether special characters are enabled
 * Data sent: _String_ text of the Toast formatted as the locale string, _String_ the type of the Toast: ERROR, INFO,
              SUCCESS, ... as a String which will be converted to Toast.Type
 * Data received_ -
-* Synchronous: not required
+* Synchronous: **not** required
+* Locked: **false**

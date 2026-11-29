@@ -3,6 +3,7 @@ package moda.passwordmanager.frontend.desktop.panels;
 import moda.passwordmanager.backend.Data;
 import moda.passwordmanager.frontend.desktop.Utilities;
 import moda.passwordmanager.frontend.desktop.components.*;
+import moda.passwordmanager.frontend.desktop.menus.DataPopupMenu;
 import moda.passwordmanager.interthreadcommunication.InterThreadCommunication;
 import net.miginfocom.swing.MigLayout;
 
@@ -129,6 +130,38 @@ public class ShowData extends JPanel {
                         addDataTab(id);
                         dataTabbedPane.setSelectedIndex(indexOfDataTab(id));  // Set the tab to be shown to be the one created
                     }
+                }
+            }
+
+            @Override
+            public void mousePressed(MouseEvent e){
+                openMenu(e);
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e){
+                openMenu(e);
+            }
+
+            /**
+             * Opens the DataPopupMenu for the specific Data selected
+             */
+            private void openMenu(MouseEvent e){
+                // We have to check whether the MouseEvent is the right one for the Popup Menu, as it differs based on the OS
+                if (e.isPopupTrigger()){
+                    // We have to manually select the Data the user wants because the Popup Menu does not do it automatically
+                    // So we get the point where the click has been made, translate it into an index of the JList and
+                    // select it
+                    dataList.setSelectedIndex(dataList.locationToIndex(e.getPoint()));
+
+                    // If the user tries to open the menu without selecting a Data, we abort the opening
+                    if (dataList.isSelectionEmpty()){
+                        return;
+                    }
+
+                    DataPopupMenu dataPopupMenu = new DataPopupMenu(itc, dataList.getSelectedValue());
+                    dataPopupMenu.show(e.getComponent(), e.getX(), e.getY());  // Show is preferred on setVisibile
+                                                                               // as it handles everything
                 }
             }
         });
