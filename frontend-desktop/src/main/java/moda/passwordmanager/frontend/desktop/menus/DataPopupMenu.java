@@ -66,8 +66,8 @@ public class DataPopupMenu extends JPopupMenu {
                 Utilities.getLocaleString("Moda.DataPopupMenu.renameOptionPane"),
                 Application.getApplicationTitle(), JOptionPane.QUESTION_MESSAGE);
 
-            // If the service is the same, or it's blank we cancel the operation
-            if (data.getService().equals(newService) || newService.isBlank()){
+            // If the service is null: the user aborted the operation, is blank or is the same we stop the operation
+            if (newService == null || newService.isBlank() || data.getService().equals(newService)){
                 return;
             }
 

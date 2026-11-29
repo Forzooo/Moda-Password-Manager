@@ -727,7 +727,7 @@ public class Backend extends EventListener {
         if (this.googleDrive.sync(this.database.getPath(), this.database.getName())){
             showToast("Moda.Toast.googleDriveSynchronizationSuccessful", "SUCCESS");
         }else{
-            showToast("Mota.Toast.googleDriveSynchronizationUnsuccessful", "ERROR");
+            showToast("Moda.Toast.googleDriveSynchronizationUnsuccessful", "ERROR");
         }
     }
 
