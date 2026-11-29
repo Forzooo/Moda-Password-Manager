@@ -187,6 +187,22 @@ public class ShowData extends JPanel {
             }
         });
 
+        // Adds the mouse wheel button click shortcut to close a tab
+        this.dataTabbedPane.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (SwingUtilities.isMiddleMouseButton(e)){
+                    int dataTabIndex = dataTabbedPane.indexAtLocation(e.getX(), e.getY());
+
+                    // The index 0 is reserved for the JList tab and cannot be closed. Also, in this way we ignore the
+                    // -1 that happens when user clicks in tabbed pane without selecting a tab
+                    if (dataTabIndex > 0){
+                        dataTabbedPane.remove(dataTabIndex);
+                    }
+                }
+            }
+        });
+
         // Handles the search bar
         this.searchBar.getDocument().addDocumentListener(new DocumentListener(){
             @Override
