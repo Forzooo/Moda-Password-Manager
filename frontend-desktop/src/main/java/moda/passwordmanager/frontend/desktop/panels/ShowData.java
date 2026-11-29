@@ -19,21 +19,15 @@ import java.util.function.IntConsumer;
 
 public class ShowData extends JPanel {
 
-    // Attribute to communicate with the backend
     private final InterThreadCommunication itc;
-
     private JTabbedPane dataTabbedPane;  // The tabbed pane shows the dataList and the data the user has selected
-
     private ModernTextField searchBar;
 
     /**
      * The data shown in the JList, which are updated by the FrontendEventListener
      */
     private final DefaultListModel<Data> userDataModel;
-
     private final ArrayList<Data> userFilteredData;  // The data that is hidden from the JList when the search bar is used
-
-    // Swing components
     private JList<Data> dataList;
 
     public ShowData(InterThreadCommunication itc){
@@ -70,6 +64,8 @@ public class ShowData extends JPanel {
         // Create the JList used to show all the data saved inside the database
         this.dataList = new JList<>();
         this.dataList.setModel(this.userDataModel);
+        this.dataList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);  // We allow only one selection to avoid issues
+                                                                              // when selecting the Data with Ctrl+Click
         this.dataList.setFont(new Font(UIManager.getString("Moda.GeneralUseFontFamily"), Font.PLAIN, 20));
         this.dataList.setFixedCellHeight(30);
         this.dataList.setBackground(null);
@@ -106,17 +102,32 @@ public class ShowData extends JPanel {
             @Override
             public void mouseClicked(MouseEvent e) {
                 super.mouseClicked(e);
-                // Only allow double clicks or more
-                if (e.getClickCount() >= 2) {
+
+                // We ensure that only if an element has been selected we add/selected the Data tab, otherwise a
+                // NullPointerException  would be raised
+                if (dataList.isSelectionEmpty()){
+                    return;
+                }
+
+                // We handle a Ctrl+Click to open the tab without selecting it
+                if (e.getClickCount() == 1 && e.isControlDown()){
                     // We can retrieve the ID by getting it from the selected data
-                    Data data = dataList.getSelectedValue();
-                    int id = data.getId();
+                    int id = dataList.getSelectedValue().getId();
+
+                    // If the data tab exists we ignore the Ctrl+Click
+                    if (!checkDataTabExist(id)){
+                        addDataTab(id);
+                    }
+                }else if (e.getClickCount() >= 2 && !e.isControlDown()){  // Otherwise, we add/select the data tab only
+                                                                          // if Ctrl is not down
+                    int id = dataList.getSelectedValue().getId();
 
                     // If the tab exists, then set it to be the selected one instead of creating a new tab for it
                     if (checkDataTabExist(id)){
                         dataTabbedPane.setSelectedIndex(indexOfDataTab(id));
                     }else{  // Otherwise add the tab
                         addDataTab(id);
+                        dataTabbedPane.setSelectedIndex(indexOfDataTab(id));  // Set the tab to be shown to be the one created
                     }
                 }
             }
@@ -192,6 +203,8 @@ public class ShowData extends JPanel {
      * Check whether the service selected, thus its ID, has already a tab
      */
     private boolean checkDataTabExist(int id){
+        // TODO. It may occur that the data tab is not found only because thebackend has not sent the results yet, leading
+        // TODO. to opening the same tab multiple times
         // Iterate over all the UserData tabs and check if their ID is the same as the one given
         // (We can skip the first one as it is this class)
         for (int i = 1; i < this.dataTabbedPane.getTabCount(); i++){
@@ -303,7 +316,6 @@ public class ShowData extends JPanel {
 
         String tabName = userDataTab.getTitle();  // Get the tab name from the object itself
         this.dataTabbedPane.add(tabName, userDataTab);
-        this.dataTabbedPane.setSelectedComponent(userDataTab);  // Set the tab to be shown to be the one created
     }
 
     /**
