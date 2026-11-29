@@ -108,6 +108,11 @@ public class Backend extends EventListener {
             }
         });
 
+        addLockedOperation("update-master-password", () -> {
+            updateMasterPassword();
+            showToast("Moda.Toast.updateMasterPassword", "SUCCESS");
+        });
+
         // Save the data and update the service fields
         addLockedOperation("add-data", () -> {
             // Encrypt the data with the helper, then add it
@@ -132,6 +137,13 @@ public class Backend extends EventListener {
             this.helper.executeInBackground(this::updateServiceFields);
         });
 
+        addLockedOperation("rename-data", () -> {
+            Data data = (Data) getRequestData().getFirst();
+            Data encryptedData = new Data(data.getId(), this.helper.encrypt(data.getService()));
+            this.database.renameDataServiceField(encryptedData);
+            this.helper.executeInBackground(this::updateServiceFields);
+        });
+
         addLockedOperation("decrypt-data", () -> addResponseData(this.helper.decryptData((Data) getRequestData().getFirst())));
 
         addOperation("generate-string", this::generateString);
@@ -153,10 +165,6 @@ public class Backend extends EventListener {
         });
 
         addOperation("get-database-name", () -> addResponseData(this.database.getName()));
-        addLockedOperation("update-master-password", () -> {
-            updateMasterPassword();
-            showToast("Moda.Toast.updateMasterPassword", "SUCCESS");
-        });
 
         addOperation("reset-settings", () -> {
             // After resetting the settings file, we have to set again the database selected property to the current
@@ -334,6 +342,7 @@ public class Backend extends EventListener {
             unlockOperation("get-data");
             unlockOperation("delete-data");
             unlockOperation("update-data");
+            unlockOperation("rename-data");
             unlockOperation("decrypt-data");
             unlockOperation("update-master-password");
         });
@@ -718,7 +727,7 @@ public class Backend extends EventListener {
         if (this.googleDrive.sync(this.database.getPath(), this.database.getName())){
             showToast("Moda.Toast.googleDriveSynchronizationSuccessful", "SUCCESS");
         }else{
-            showToast("Mota.Toast.googleDriveSynchronizationUnsuccessful", "ERROR");
+            showToast("Moda.Toast.googleDriveSynchronizationUnsuccessful", "ERROR");
         }
     }
 

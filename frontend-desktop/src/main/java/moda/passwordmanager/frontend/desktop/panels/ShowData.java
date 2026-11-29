@@ -3,6 +3,7 @@ package moda.passwordmanager.frontend.desktop.panels;
 import moda.passwordmanager.backend.Data;
 import moda.passwordmanager.frontend.desktop.Utilities;
 import moda.passwordmanager.frontend.desktop.components.*;
+import moda.passwordmanager.frontend.desktop.menus.DataPopupMenu;
 import moda.passwordmanager.interthreadcommunication.InterThreadCommunication;
 import net.miginfocom.swing.MigLayout;
 
@@ -131,6 +132,38 @@ public class ShowData extends JPanel {
                     }
                 }
             }
+
+            @Override
+            public void mousePressed(MouseEvent e){
+                openMenu(e);
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e){
+                openMenu(e);
+            }
+
+            /**
+             * Opens the DataPopupMenu for the specific Data selected
+             */
+            private void openMenu(MouseEvent e){
+                // We have to check whether the MouseEvent is the right one for the Popup Menu, as it differs based on the OS
+                if (e.isPopupTrigger()){
+                    // We have to manually select the Data the user wants because the Popup Menu does not do it automatically
+                    // So we get the point where the click has been made, translate it into an index of the JList and
+                    // select it
+                    dataList.setSelectedIndex(dataList.locationToIndex(e.getPoint()));
+
+                    // If the user tries to open the menu without selecting a Data, we abort the opening
+                    if (dataList.isSelectionEmpty()){
+                        return;
+                    }
+
+                    DataPopupMenu dataPopupMenu = new DataPopupMenu(itc, dataList.getSelectedValue());
+                    dataPopupMenu.show(e.getComponent(), e.getX(), e.getY());  // Show is preferred on setVisibile
+                                                                               // as it handles everything
+                }
+            }
         });
 
         this.dataList.setCellRenderer(new DefaultListCellRenderer(){
@@ -151,6 +184,22 @@ public class ShowData extends JPanel {
                 }
 
                 return this;
+            }
+        });
+
+        // Adds the mouse wheel button click shortcut to close a tab
+        this.dataTabbedPane.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (SwingUtilities.isMiddleMouseButton(e)){
+                    int dataTabIndex = dataTabbedPane.indexAtLocation(e.getX(), e.getY());
+
+                    // The index 0 is reserved for the JList tab and cannot be closed. Also, in this way we ignore the
+                    // -1 that happens when user clicks in tabbed pane without selecting a tab
+                    if (dataTabIndex > 0){
+                        dataTabbedPane.remove(dataTabIndex);
+                    }
+                }
             }
         });
 
@@ -223,10 +272,14 @@ public class ShowData extends JPanel {
         int filteredIndex = indexOfId(data.getId(), this.userFilteredData);
         int modelIndex = indexOfId(data.getId(), this.userDataModel);
 
-        // If the tab of the data is open, then we have to update its title too
+        // If the tab of the data is open, then we have to update its title and the service field
         int dataTabIndex = indexOfDataTab(data.getId());
         if (dataTabIndex != -1){
             this.dataTabbedPane.setTitleAt(dataTabIndex, data.getService());
+            UserData userData = (UserData) this.dataTabbedPane.getComponentAt(dataTabIndex);
+            userData.updateServiceFieldText(data.getService());  // We update it because, if the user has renamed the
+                                                                 // service with the menu, the service in the tab would
+                                                                 // have kept the old text
         }
 
         // We add the data to the JList directly only if the search bar is not being used or if the new service matches
@@ -261,6 +314,60 @@ public class ShowData extends JPanel {
     }
 
     /**
+     * Remove a Data object from the JList
+     */
+    public void removeData(Data data){
+        // We iterate over the model to find the data that has the same ID
+        // (We cannot use the contains method as the data given by the FrontendEventListener does not contain the
+        // service field)
+        for (int i = 0; i < this.userDataModel.size(); i++){
+            if (data.getId() == this.userDataModel.get(i).getId()){
+                this.userDataModel.removeElementAt(i);
+                removeDataTab(data.getId());  // If the data has been deleted from the menu, we have to remove its tab
+                return;
+            }
+        }
+
+        // If it hasn't been found in the model we iterate over the filtered data and remove it
+        this.userFilteredData.removeIf(userData -> data.getId() == userData.getId());
+        removeDataTab(data.getId());
+    }
+
+    /**
+     * Add a tab to the TabbedPane with the service selected by the user
+     */
+    private void addDataTab(int id){
+        UserData userDataTab = new UserData(this.itc, id);
+        userDataTab.putClientProperty("JTabbedPane.tabClosable", true);  // Set only the tab to be closeable, not the
+                                                                         // entire JTabbedPane
+        userDataTab.putClientProperty("JTabbedPane.tabCloseCallback",
+                (IntConsumer) tabIndex -> this.dataTabbedPane.remove(tabIndex));
+
+        String tabName = userDataTab.getTitle();  // Get the tab name from the object itself
+        this.dataTabbedPane.add(tabName, userDataTab);
+    }
+
+    /**
+     * Remove a tab from the pane based on the ID of the Data, only if it exists
+     */
+    private void removeDataTab(int id){
+        // We have to remove it in this way only if the user deletes the data from the menu as if it's deleted from the
+        // UserData the tab is closed automatically
+        int dataTabIndex = indexOfDataTab(id);
+
+        if (dataTabIndex != -1){  // We ensure that the data tab exists before removing it
+            this.dataTabbedPane.remove(dataTabIndex);
+        }
+    }
+
+    /**
+     * Format a text to match the requirements of the search bar filter: the text must be in lower case and trimmed
+     */
+    private String searchBarTextFormatter(String text){
+        return text.toLowerCase().trim();
+    }
+
+    /**
      * Returns the index of the ID inside a Data List. It returns -1 if it does not exist
      */
     private int indexOfId(int id, List<Data> list){
@@ -284,45 +391,6 @@ public class ShowData extends JPanel {
         }
 
         return -1;
-    }
-
-    /**
-     * Remove a Data object from the JList
-     */
-    public void removeData(Data data){
-        // We iterate over the model to find the data that has the same ID
-        // (We cannot use the contains method as the data given by the FrontendEventListener does not contain the
-        // service field)
-        for (int i = 0; i < this.userDataModel.size(); i++){
-            if (data.getId() == this.userDataModel.get(i).getId()){
-                this.userDataModel.removeElementAt(i);
-                return;
-            }
-        }
-
-        // If it hasn't been found in the model we iterate over the filtered data and remove it
-        this.userFilteredData.removeIf(userData -> data.getId() == userData.getId());
-    }
-
-    /**
-     * Add a tab to the TabbedPane with the service selected by the user
-     */
-    private void addDataTab(int id){
-        UserData userDataTab = new UserData(this.itc, id);
-        userDataTab.putClientProperty("JTabbedPane.tabClosable", true);  // Set only the tab to be closeable, not the
-                                                                         // entire JTabbedPane
-        userDataTab.putClientProperty("JTabbedPane.tabCloseCallback",
-                (IntConsumer) tabIndex -> this.dataTabbedPane.remove(tabIndex));
-
-        String tabName = userDataTab.getTitle();  // Get the tab name from the object itself
-        this.dataTabbedPane.add(tabName, userDataTab);
-    }
-
-    /**
-     * Format a text to match the requirements of the search bar filter: the text must be in lower case and trimmed
-     */
-    private String searchBarTextFormatter(String text){
-        return text.toLowerCase().trim();
     }
 
     /**

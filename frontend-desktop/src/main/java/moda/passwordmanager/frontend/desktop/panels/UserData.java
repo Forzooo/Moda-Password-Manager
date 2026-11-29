@@ -259,6 +259,14 @@ public class UserData extends JPanel {
     }
 
     /**
+     * Update the text of the service field.
+     */
+    public void updateServiceFieldText(String newService){
+        this.userDataFields.get(Data.Fields.SERVICE).setText(newService);
+        this.rollbackData.put(Data.Fields.SERVICE, newService);  // The rollback data is also updated
+    }
+
+    /**
      * Update a record of the database
      * @param data The data modified
      */
