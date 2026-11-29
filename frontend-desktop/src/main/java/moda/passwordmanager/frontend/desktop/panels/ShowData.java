@@ -103,9 +103,14 @@ public class ShowData extends JPanel {
             public void mouseClicked(MouseEvent e) {
                 super.mouseClicked(e);
 
-                // We handle a Ctrl+Click to open the tab without selecting it. Moreover, we ensure that only if an
-                // element has been selected we add the Data tab, otherwise a NullPointerException would be raised
-                if (e.getClickCount() == 1 && !dataList.isSelectionEmpty() && e.isControlDown()){
+                // We ensure that only if an element has been selected we add/selected the Data tab, otherwise a
+                // NullPointerException  would be raised
+                if (dataList.isSelectionEmpty()){
+                    return;
+                }
+
+                // We handle a Ctrl+Click to open the tab without selecting it
+                if (e.getClickCount() == 1 && e.isControlDown()){
                     // We can retrieve the ID by getting it from the selected data
                     int id = dataList.getSelectedValue().getId();
 
