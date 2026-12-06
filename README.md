@@ -10,11 +10,15 @@ Per installare il password manager è necessario andare nella sezione releases d
 tuo sistema operativo, dell'ultima versione rilasciata. \
 Dopodiché aprire il file scaricato e seguire le istruzioni per installarlo mostrate a schermo.
 
-### Uso
+### Avvio
 Ogni volta che il password manager viene aperto, il software richiede dall'utente la master password: una password che
 l'utente deve inserire, e non salvare da nessuna parte, tanto meno riutilizzare, affinché egli possa salvare e leggere
 i propri dati.
 
-### 
+### Uso
+
+#### Add data
+![Adding data gif](./frontend-desktop/src/main/resources/MD/AddData.gif)
+#### Show data
 
 ### Sincronizzazione
