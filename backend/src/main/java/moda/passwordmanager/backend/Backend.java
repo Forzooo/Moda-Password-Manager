@@ -13,6 +13,7 @@ import moda.passwordmanager.interthreadcommunication.Event;
 import org.apache.commons.io.FileUtils;
 
 import java.io.*;
+import java.net.ConnectException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -33,13 +34,13 @@ public class Backend extends EventListener {
     private final Settings settings;
     private final SensitiveSettings sensitiveSettings;
     private final Helper helper;
-    private String applicationVersion;
 
     /**
      * The servicesMap is used to map IDs with the hashCode of the service field
      */
     private HashMap<Integer, Integer> servicesMap;
     private static final int SERVICES_CHUNK = 4;  // The number of services sent per chunk
+    private static final String VERSION = "1.0.0";  // The current version of the software
 
     public Backend(LinkedBlockingQueue<Event> backendQueue, LinkedBlockingQueue<Event> frontendQueue){
         // Set the name of the thread for debug purposes
@@ -212,18 +213,8 @@ public class Backend extends EventListener {
         addOperation("get-application-language", () -> addResponseData(this.settings.readStringProperty("appearance/language")));
         addOperation("set-application-language", () -> this.settings.writeSubproperty("appearance/language", getRequestData().getFirst()));
 
-        // The operation is locked as the Backend has to ask in the background the current version to the Frontend
-        addLockedOperation("check-new-version", () -> {
-            String latestVersion = getLatestReleasedVersion();
-
-            // We have to add the data here to allow the method to be used by the Helper's executeInBackground method too
-            if (latestVersion.equals(this.applicationVersion)){
-                addResponseData(false);
-            }else{  // If the version is not the latest we sent the new version number too
-                addResponseData(true);
-                addResponseData(latestVersion);
-            }
-        });
+        addOperation("get-application-version", () -> addResponseData(Backend.VERSION));
+        addOperation("check-new-version", this::checkNewVersion);
         addOperation("is-check-new-version-on-startup", () -> addResponseData(
                 this.settings.readBooleanProperty("check_version_on_startup")));
         addOperation("set-check-new-version-on-startup", () ->
@@ -356,25 +347,10 @@ public class Backend extends EventListener {
         // if it is sent without waiting it can lead to a deadlock on the frontend thread as it's waiting for
         // responses by the backend
         this.helper.executeInBackground(30, () -> {
-            // Retrieve and set the application version, otherwise we cannot check for new versions
-            Event response = getItc().request(new Event("get-application-version"));
-            this.applicationVersion = response.getData().getFirst().toString();
-            unlockOperation("check-new-version");
-
             // If the version control on startup is enabled then we check it in the background and send the result
             // to the FrontendEventListener
             if (this.settings.readBooleanProperty("check_version_on_startup")){
-                Event checkVersionEvent = new Event("check-new-version");
-                String latestVersion = getLatestReleasedVersion();
-
-                if (latestVersion.equals(this.applicationVersion)){
-                    checkVersionEvent.addData(false);
-                }else{  // If the version is not the latest we sent the new version number too
-                    checkVersionEvent.addData(true);
-                    checkVersionEvent.addData(latestVersion);
-                }
-
-                getItc().send(checkVersionEvent);
+                checkNewVersion();
             }
         });
     }
@@ -491,6 +467,17 @@ public class Backend extends EventListener {
     private void showToast(String localeString, String type){
         Event showToast = new Event("show-toast", localeString);
         showToast.addData(type);
+
+        getItc().send(showToast);
+    }
+
+    /**
+     * Send to the Frontend Event Listener a message that has to be displayed in a Toast
+     */
+    private void showToast(String localeString, String type, Object additional){
+        Event showToast = new Event("show-toast", localeString);
+        showToast.addData(type);
+        showToast.addData(additional);
 
         getItc().send(showToast);
     }
@@ -760,7 +747,8 @@ public class Backend extends EventListener {
     }
 
     /**
-     * Get the latest version released of the application using the GitHub API
+     * Get the latest version released of the application using the GitHub API.
+     * @return Returns the latest version, or an empty string if an exception occurred.
      */
     private String getLatestReleasedVersion(){
         HttpClient httpClient = HttpClient.newHttpClient();
@@ -780,8 +768,31 @@ public class Backend extends EventListener {
             httpClient.close();  // The client can be closed after the body of the response is read
 
             return content.get(0).get("tag_name").asText();
+        } catch (ConnectException e) {
+            httpClient.close();
+            showToast("Moda.Toast.checkNewVersionNetworkException", "ERROR");
+            return "";
         } catch (IOException | InterruptedException e) {
             throw new RuntimeException(e);
+        }
+    }
+
+    /**
+     * Check for a new version of the software and send a Toast based on the result
+     */
+    private void checkNewVersion(){
+        String latestVersion = getLatestReleasedVersion();  // Retrieve the latest version from the GitHub repository
+
+        // If an exception occurred, we abort the operation
+        if (latestVersion.isBlank()){
+            return;
+        }
+
+        // The user already has the latest version
+        if (latestVersion.equals(Backend.VERSION)){
+            showToast("Moda.Toast.checkNewVersionLatest", "INFO");
+        }else{  // If the version is not the latest we send the new version number too
+            showToast("Moda.Toast.checkNewVersionAvailable", "INFO", latestVersion);
         }
     }
 }
