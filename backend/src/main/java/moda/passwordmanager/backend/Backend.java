@@ -507,75 +507,31 @@ public class Backend extends EventListener {
             return;
         }
 
-        boolean letters = this.settings.readBooleanProperty("string_generation/letters");
-        boolean numbers = this.settings.readBooleanProperty("string_generation/numbers");
-        boolean special = this.settings.readBooleanProperty("string_generation/special");
+        // Generate the char set based on which properties are enabled
+        StringBuilder charSetBuilder = new StringBuilder();
+        if (this.settings.readBooleanProperty("string_generation/letters")){
+            charSetBuilder.append("abcdefghijklmnopqrstuvwxyz");
+        }
 
-        char[] stringCharacters = generateStringCharacters(letters, numbers, special);  // Generate the characters
+        if (this.settings.readBooleanProperty("string_generation/numbers")){
+            charSetBuilder.append("0123456789");
+        }
+
+        if (this.settings.readBooleanProperty("string_generation/special")){
+            charSetBuilder.append("!?.,#$%&'\"()+-*:;@*_[]{}<>");
+        }
+
+        char[] charSet = charSetBuilder.toString().toCharArray();
 
         // (This is an additional server-side check to the frontend one)
         // If not at least one of the configuration parameters has been selected, then we send an empty string to avoid
         // an exception that arises in the generateRandomString method
-        if (stringCharacters.length == 0){
+        if (charSet.length == 0){
             addResponseData("");
             return;
         }
 
-        addResponseData(Helper.generateRandomString(stringLength, stringCharacters).toString());
-    }
-
-    /**
-     * Generate the string characters used for the string generation
-     * @param letters Flag to indicate whether letters are generated
-     * @param numbers Flag to indicate whether numbers are generated
-     * @param special Flag to indicate whether special characters are generated
-     * @return A char array that contains all the characters chosen for the string generation
-     */
-    private char[] generateStringCharacters(boolean letters, boolean numbers, boolean special){
-        // Initialize the arrays with the different options of the characters
-        char[] lettersArray = {
-                'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M',
-                'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z',
-                'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm',
-                'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z'
-        };
-
-        char[] numbersArray = {'0', '1', '2', '3', '4', '5', '6', '7', '8', '9'};
-
-        char[] specialArray = {
-                '!', '?', '.', ',', '#', '$', '%', '&', '\'', '"', '(', ')', '+',
-                '-', '*', ':', ';', '@', '^', '_', '[', ']', '{', '}', '<', '>'
-        };
-
-        // Define the set as an ArrayList as it's easier to handle
-        ArrayList<Character> stringCharactersArrayList = new ArrayList<>();
-
-        if (letters){
-            for (char letter : lettersArray){
-                stringCharactersArrayList.add(letter);
-            }
-        }
-
-        if (numbers){
-            for (char number : numbersArray){
-                stringCharactersArrayList.add(number);
-            }
-        }
-
-        if (special){
-            for (char specialCharacter : specialArray){
-                stringCharactersArrayList.add(specialCharacter);
-            }
-        }
-
-        // Convert the ArrayList to a char array for compatibility with string generation
-        char[] stringCharacters = new char[stringCharactersArrayList.size()];
-
-        for (int i = 0; i < stringCharacters.length; i++){
-            stringCharacters[i] = stringCharactersArrayList.get(i);
-        }
-
-        return stringCharacters;
+        addResponseData(Helper.generateRandomString(stringLength, charSet));
     }
 
     /**

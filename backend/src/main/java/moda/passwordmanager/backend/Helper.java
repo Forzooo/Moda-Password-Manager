@@ -177,7 +177,7 @@ public class Helper {
      * @param charNum The length of the string
      * @param charSet The set of the characters to use
      */
-    public static StringBuilder generateRandomString(int charNum, char[] charSet){
+    public static String generateRandomString(int charNum, char[] charSet){
         SecureRandom secureRandom = new SecureRandom();  // Create a secure random object to generate the string
         StringBuilder stringBuilder = new StringBuilder();  // Create a StringBuilder object to append characters better
 
@@ -186,7 +186,7 @@ public class Helper {
             stringBuilder.append(charSet[index]);  // Append the character at the random index to the string builder
         }
 
-        return stringBuilder;
+        return stringBuilder.toString();
     }
 
     /**

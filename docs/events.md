@@ -254,7 +254,7 @@ whether special characters are enabled
 * Locked: **false**
 
 ### Get the string generation parameters
-* Operation: `get-generation-configuration`
+* Operation: `get-string-generation`
 * Sender: Frontend
 * Description: Request the parameters of the string generation
 * Data sent: -
