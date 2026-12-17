@@ -288,7 +288,8 @@ public class Backend extends EventListener {
      * @param masterPassword The master password provided by the user
      */
     private void setMasterPassword(char[] masterPassword){
-        this.cryptography.setMasterPassword(new String(masterPassword).getBytes());
+        // We avoid converting the char array to a String, otherwise it would remain in memory until GBC clears it
+        this.cryptography.setMasterPassword(Helper.charToBytes(masterPassword));
     }
 
     /**
