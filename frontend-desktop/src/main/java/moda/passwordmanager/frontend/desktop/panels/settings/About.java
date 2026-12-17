@@ -1,6 +1,5 @@
 package moda.passwordmanager.frontend.desktop.panels.settings;
 
-import moda.passwordmanager.frontend.desktop.Application;
 import moda.passwordmanager.frontend.desktop.Utilities;
 import moda.passwordmanager.frontend.desktop.panels.Settings;
 import moda.passwordmanager.interthreadcommunication.Event;
@@ -35,7 +34,7 @@ public class About extends Section{
         JPanel versionPanel = new JPanel();
 
         JLabel versionLabel = new JLabel();
-        versionLabel.setText(Utilities.getLocaleString("Moda.About.versionLabel") + ": " + Application.getVersion());
+        versionLabel.setText(Utilities.getLocaleString("Moda.About.versionLabel") + ": " + getApplicationVersion());
 
         this.checkVersionButton = new JButton();
         this.checkVersionButton.setText(Utilities.getLocaleString("Moda.About.checkVersionButton"));
@@ -60,7 +59,7 @@ public class About extends Section{
      * Initialize all the listeners
      */
     private void initListeners(){
-        this.checkVersionButton.addActionListener(e -> checkNewVersion());
+        this.checkVersionButton.addActionListener(e -> getItc().send(new Event("check-new-version")));
 
         this.checkVersionStartupCheckbox.addActionListener(e -> getItc().send(
                 new Event("set-check-new-version-on-startup", checkVersionStartupCheckbox.isSelected()))
@@ -70,28 +69,21 @@ public class About extends Section{
     }
 
     /**
-     * Check for a new version and show a toast to let the user know the result
-     */
-    private void checkNewVersion(){
-        Event checkVersionEvent = getItc().request(new Event("check-new-version"));
-
-        if ((boolean) checkVersionEvent.getData().getFirst()) {
-            Utilities.showToast(getParent(), Toast.Type.INFO,
-                    Utilities.getLocaleString("Moda.Toast.checkNewVersionAvailable") + " "
-                            + checkVersionEvent.getData().get(1));
-        }else{
-            Utilities.showToast(getParent(), Toast.Type.INFO,
-                    Utilities.getLocaleString("Moda.Toast.checkNewVersionUnavailable"));
-        }
-    }
-
-    /**
      * Get whether the check version on startup is enabled in the settings
      */
     private boolean getCheckVersionStartup(){
         Event getVersion = getItc().request(new Event("is-check-new-version-on-startup"));
 
         return (boolean) getVersion.getData().getFirst();
+    }
+
+    /**
+     * Get the application current version from the backend
+     */
+    private String getApplicationVersion(){
+        Event getVersion = getItc().request(new Event("get-application-version"));
+
+        return (String) getVersion.getData().getFirst();
     }
 
     @Override

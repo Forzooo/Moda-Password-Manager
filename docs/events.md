@@ -254,21 +254,12 @@ whether special characters are enabled
 * Locked: **false**
 
 ### Get the string generation parameters
-* Operation: `get-generation-configuration`
+* Operation: `get-string-generation`
 * Sender: Frontend
 * Description: Request the parameters of the string generation
 * Data sent: -
 * Data received: _int_ length of the string, _bool_ whether letters are enabled, _bool_ whether numbers are enabled, _bool_
   whether special characters are enabled
-* Synchronous: **required**
-* Locked: **false**
-
-### Get the application version
-* Operation: `get-application-version`
-* Sender: Backend
-* Description: Request the version of the application
-* Data sent: -
-* Data received: _String_ the version
 * Synchronous: **required**
 * Locked: **false**
 
@@ -308,6 +299,15 @@ whether special characters are enabled
 * Synchronous: **not** required
 * Locked: **false**
 
+### Get the application version
+* Operation: `get-application-version`
+* Sender: Frontend
+* Description: Request the version of the application
+* Data sent: -
+* Data received: _String_ the version
+* Synchronous: **required**
+* Locked: **false**
+
 ### Check for a new version
 * Operation: `check-new-version`
 * Sender: Frontend
@@ -340,7 +340,8 @@ whether special characters are enabled
 * Sender: Backend
 * Description: The backend tells the Frontend Event Listener to show a Toast containing some data to be displayed to the user
 * Data sent: _String_ text of the Toast formatted as the locale string, _String_ the type of the Toast: ERROR, INFO,
-             SUCCESS, ... as a String which will be converted to Toast.Type
+             SUCCESS, ... as a String which will be converted to Toast.Type, _Object_ Additional information that is 
+             displayed at the end of the locale string (**optional**)
 * Data received_ -
 * Synchronous: **not** required
 * Locked: **false**

@@ -3,6 +3,10 @@ package moda.passwordmanager.backend;
 import org.apache.commons.codec.digest.DigestUtils;
 
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.CharBuffer;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.SecureRandom;
@@ -86,6 +90,21 @@ public class Helper {
     }
 
     /**
+     * Convert a char array to a byte one without using a string
+     */
+    public static byte[] charToBytes(char[] array){
+        // Wrap the char array into a buffer to be able to encode it in UTF-8 using a byte buffer
+        CharBuffer charBuffer = CharBuffer.wrap(array);
+        ByteBuffer byteBuffer = StandardCharsets.UTF_8.encode(charBuffer);
+
+        // Copy the result of the encoding into a bytes array and fill the buffer with 0 to erase them from memory
+        byte[] bytes = Arrays.copyOfRange(byteBuffer.array(), byteBuffer.position(), byteBuffer.limit());
+        Arrays.fill(byteBuffer.array(), (byte) 0);
+
+        return bytes;
+    }
+
+    /**
      * Decrypts any string that was encrypted and decodes it
      * @param ciphertext The string to decrypt
      * @return Decrypted string
@@ -158,7 +177,7 @@ public class Helper {
      * @param charNum The length of the string
      * @param charSet The set of the characters to use
      */
-    public static StringBuilder generateRandomString(int charNum, char[] charSet){
+    public static String generateRandomString(int charNum, char[] charSet){
         SecureRandom secureRandom = new SecureRandom();  // Create a secure random object to generate the string
         StringBuilder stringBuilder = new StringBuilder();  // Create a StringBuilder object to append characters better
 
@@ -167,7 +186,7 @@ public class Helper {
             stringBuilder.append(charSet[index]);  // Append the character at the random index to the string builder
         }
 
-        return stringBuilder;
+        return stringBuilder.toString();
     }
 
     /**

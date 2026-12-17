@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.concurrent.Semaphore;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 // Currently for the current configuration of the cryptography class, the encryption tests cannot be performed, so they
@@ -19,6 +20,8 @@ class HelperTests {
     private Helper helper;
 
     private static final String TEST_STRING = "Test";
+    private static final char[] TEST_CHAR_ARRAY = {'T', 'e', 's', 't'};
+    private static final byte[] TEST_BYTE_ARRAY = {84, 101, 115, 116};
     private static final String TEST_MD5_CHECKSUM = "0cbc6611f5540bd0809a388dc95a615b";
     private static final String TEST_STRING_BASE64 = "VGVzdA==";
 
@@ -56,6 +59,11 @@ class HelperTests {
 
         this.backgroundTestData = new int[1];
         this.semaphore = new Semaphore(0);
+    }
+
+    @Test
+    void charToBytes(){
+        assertArrayEquals(TEST_BYTE_ARRAY, Helper.charToBytes(TEST_CHAR_ARRAY));
     }
 
     /**

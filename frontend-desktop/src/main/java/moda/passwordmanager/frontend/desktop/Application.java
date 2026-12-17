@@ -20,7 +20,6 @@ public class Application extends JFrame {
 
     private static final String TITLE = "MODA - Password Manager";
     // TODO. Check if the version can be defined in the backend instead
-    private static final String VERSION = "1.0.0";  // The current version of the software
     private static Locale applicationLocale;  // The language used by the application
 
     public Application(LinkedBlockingQueue<Event> backendQueue, LinkedBlockingQueue<Event> frontendQueue,
@@ -99,13 +98,6 @@ public class Application extends JFrame {
      */
     public static String getApplicationTitle(){
         return TITLE;
-    }
-
-    /**
-     * Retrieve the current version of the application
-     */
-    public static String getVersion(){
-        return VERSION;
     }
 
     /**
