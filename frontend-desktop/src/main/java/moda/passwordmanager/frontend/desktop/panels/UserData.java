@@ -6,6 +6,7 @@ import moda.passwordmanager.frontend.desktop.Utilities;
 import moda.passwordmanager.interthreadcommunication.InterThreadCommunication;
 import moda.passwordmanager.interthreadcommunication.Event;
 import net.miginfocom.swing.MigLayout;
+import raven.modal.Toast;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -232,6 +233,15 @@ public class UserData extends JPanel {
 
         // Ensure that the service field is not empty, otherwise we cannot allow the data to be saved
         if (updatedData.get(Data.Fields.SERVICE).isBlank()){
+            Utilities.showToast(getRootPane(), Toast.Type.ERROR, Utilities.getLocaleString("Moda.Toast.addDataServiceEmpty"));
+            return;
+        }
+
+        // Ensure that the email, if entered, matches the email standard format
+        if (!updatedData.get(Data.Fields.EMAIL_ADDRESS).isBlank() &&
+                    !Utilities.checkEmailAddress(updatedData.get(Data.Fields.EMAIL_ADDRESS))){
+
+            Utilities.showToast(getRootPane(), Toast.Type.ERROR, Utilities.getLocaleString("Moda.Toast.addDataEmailWrongFormat"));
             return;
         }
 

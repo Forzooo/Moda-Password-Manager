@@ -12,6 +12,7 @@ import java.awt.*;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.util.ResourceBundle;
+import java.util.regex.Pattern;
 
 /**
  * The Utilities class provides general use APIs that can be used by any Frontend class.
@@ -30,6 +31,14 @@ public class Utilities {
      */
     public static boolean checkMasterPassword(char[] masterPassword){
         return masterPassword.length != 0;
+    }
+
+    /**
+     * Tests an email address against the standard format to ensure that it follows the standard format
+     */
+    public static boolean checkEmailAddress(String emailAddress){
+        return Pattern.compile("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$", Pattern.CASE_INSENSITIVE)
+                .matcher(emailAddress).find();
     }
 
     /**

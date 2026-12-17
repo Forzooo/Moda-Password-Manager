@@ -11,6 +11,7 @@ import raven.modal.Toast;
 
 import javax.swing.*;
 import java.awt.*;
+import java.util.regex.Pattern;
 
 public class AddData extends JPanel {
 
@@ -116,6 +117,13 @@ public class AddData extends JPanel {
         this.saveButton.addActionListener(e -> {
             // The service must be set before adding the data as it needs to be shown in the "Show Data" section
             if (serviceTextField.getText().isBlank()) {
+                Utilities.showToast(getRootPane(), Toast.Type.ERROR, Utilities.getLocaleString("Moda.Toast.addDataServiceEmpty"));
+                return;
+            }
+
+            // Ensure that the email, if entered, matches the email standard format
+            if (!emailAddressTextField.getText().isBlank() && Utilities.checkEmailAddress(emailAddressTextField.getText())){
+                Utilities.showToast(getRootPane(), Toast.Type.ERROR, Utilities.getLocaleString("Moda.Toast.addDataEmailWrongFormat"));
                 return;
             }
 
